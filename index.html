@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DESERT NIGHT — 2D Survival Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== MAIN MENU ==================== -->
+    <section id="screen-menu" class="screen active">
+      <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+      <div class="menu-container">
+        <div class="menu-card">
+          <div class="arcade-badge">2D SURVIVAL ARCADE</div>
+          <h1 class="game-title">DESERT NIGHT</h1>
+          <p class="game-subtitle">"Follow the stars. Survive the night."</p>
+
+          <div class="menu-buttons">
+            <button id="btn-play" class="btn btn-primary btn-lg">
+              <span class="btn-icon">&#9654;</span> PLAY GAME
+            </button>
+            <button id="btn-levels" class="btn btn-secondary btn-lg">
+              <span class="btn-icon">&#9733;</span> LEVEL SELECTION
+            </button>
+            <button id="btn-howto" class="btn btn-outline">
+              <span class="btn-icon">&#63;</span> HOW TO PLAY
+            </button>
+            <button id="btn-menu-sound" class="btn btn-outline">
+              <span class="btn-icon" id="menu-sound-icon">&#128266;</span>
+              <span id="menu-sound-label">SOUND: ON</span>
+            </button>
+          </div>
+
+          <div class="menu-footer">
+            <span>5 Levels &bull; Star Navigation &bull; Resource Survival</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECTION ==================== -->
+    <section id="screen-levels" class="screen">
+      <div class="screen-inner">
+        <header class="top-bar">
+          <button id="btn-levels-back" class="btn btn-small btn-outline">&#8592; MAIN MENU</button>
+          <div class="top-bar-title">
+            <h2>SELECT LEVEL</h2>
+            <p class="top-bar-sub">Complete each stage in order to unlock the next desert route</p>
+          </div>
+          <button id="btn-reset-progress" class="btn btn-small btn-danger-outline">RESET PROGRESS</button>
+        </header>
+
+        <div id="lock-warning-banner" class="toast-banner hidden" role="alert">
+          &#128274; Complete the previous level to unlock this stage!
+        </div>
+
+        <div id="levels-grid" class="levels-grid">
+          <!-- Populated dynamically by ui.js with exactly 5 level cards -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GLOBAL HOW TO PLAY ==================== -->
+    <section id="screen-howto" class="screen">
+      <div class="screen-inner howto-global-wrap">
+        <header class="top-bar">
+          <button id="btn-howto-back" class="btn btn-small btn-outline">&#8592; MAIN MENU</button>
+          <div class="top-bar-title">
+            <h2>HOW TO PLAY</h2>
+            <p class="top-bar-sub">Master star navigation and night desert survival</p>
+          </div>
+          <div class="spacer-btn"></div>
+        </header>
+
+        <div class="howto-global-grid">
+          <div class="info-box">
+            <h3>&#11088; Star-Based Navigation</h3>
+            <p>Look at the night sky constellation and follow the glowing <strong>cyan star checkpoints</strong> in order. Reached stars link together into a constellation path. Avoid <strong>red-orange false stars</strong> — they drain your Water!</p>
+          </div>
+          <div class="info-box">
+            <h3>&#128167; Survival Resource: Water</h3>
+            <p>Walking across the desert steadily consumes <strong>Water</strong>. Shifting sand and wrong routes drain Water faster. Visit glowing blue <strong>Oasis Wells</strong> to refill Water. If Water reaches 0%, you lose!</p>
+          </div>
+          <div class="info-box">
+            <h3>&#9888;&#65039; Nocturnal Hazards</h3>
+            <p>Watch out for patrolling <strong>Scorpions</strong>, <strong>Sidewinder Snakes</strong>, <strong>Shadow Stalkers</strong>, <strong>Quicksand Pits</strong>, and telegraphed <strong>Sand Gusts</strong>. Hazards damage Health or drain Water.</p>
+          </div>
+          <div class="info-box">
+            <h3>&#9881;&#65039; Environmental Switches</h3>
+            <p>In later levels, approach <strong>Ancient Stone Switches</strong> and <strong>Star Alignment Pedestals</strong> and press <strong>E</strong> (or tap the Interact button) to open blocked sand gates or reveal hidden stars.</p>
+          </div>
+          <div class="info-box">
+            <h3>&#127918; Controls</h3>
+            <ul>
+              <li><strong>Move:</strong> WASD or Arrow Keys (or click/tap on map / touch D-pad)</li>
+              <li><strong>Interact with Switches:</strong> E or Space (or on-screen Interact button)</li>
+              <li><strong>Pause:</strong> P or Escape (or Pause button)</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>&#128161; Three Hint Lifelines</h3>
+            <p>Every attempt gives you <strong>3 one-time Hint Lifelines</strong>: <em>Star Clue</em>, <em>Route Guidance</em>, and <em>Reveal the Next Move</em>. Restarting restores all three lifelines.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MANDATORY LEVEL HOW TO PLAY CARD ==================== -->
+    <section id="screen-level-intro" class="screen">
+      <div class="intro-wrapper">
+        <div class="intro-card">
+          <div class="intro-header">
+            <div>
+              <span class="intro-kicker">HOW TO PLAY THIS LEVEL</span>
+              <h2 id="intro-level-title">LEVEL 1 – FIRST JOURNEY</h2>
+            </div>
+            <div class="intro-badges">
+              <span id="intro-difficulty" class="badge badge-easy">EASY</span>
+              <span id="intro-environment" class="badge badge-env">Open Desert</span>
+            </div>
+          </div>
+
+          <div class="intro-body">
+            <div class="intro-left">
+              <div class="intro-preview-box">
+                <canvas id="intro-preview-canvas" width="320" height="190"></canvas>
+                <span class="preview-caption" id="intro-preview-caption">Environment Preview</span>
+              </div>
+              <p id="intro-description" class="intro-desc"></p>
+              <div class="intro-resource-box">
+                <strong>&#128167; SURVIVAL RESOURCE:</strong>
+                <p id="intro-resource-info"></p>
+              </div>
+            </div>
+
+            <div class="intro-right">
+              <div class="intro-section">
+                <h3>&#127919; YOUR MISSION</h3>
+                <p id="intro-mission"></p>
+              </div>
+              <div class="intro-section">
+                <h3>&#9888;&#65039; CHALLENGES</h3>
+                <ul id="intro-challenges"></ul>
+              </div>
+              <div class="intro-section">
+                <h3>&#127918; CONTROLS</h3>
+                <ul id="intro-controls"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="intro-actions">
+            <button id="btn-intro-back" class="btn btn-outline">&#8592; BACK TO LEVELS</button>
+            <button id="btn-start-level" class="btn btn-primary btn-lg">&#9654; START LEVEL</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-group hud-level">
+          <span id="hud-level-name" class="hud-title">LVL 1: FIRST JOURNEY</span>
+          <span id="hud-difficulty" class="badge badge-easy">EASY</span>
+        </div>
+
+        <div class="hud-group hud-stats">
+          <div class="stat-pill">
+            <span class="stat-label">SCORE</span>
+            <span id="hud-score" class="stat-value mono">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">TIME</span>
+            <span id="hud-timer" class="stat-value mono">00:00</span>
+          </div>
+          <div class="stat-pill" id="hud-limit-pill" style="display:none;">
+            <span class="stat-label">LIMIT</span>
+            <span id="hud-limit" class="stat-value mono warning-text">03:00</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-meters">
+          <div class="meter-box">
+            <div class="meter-top">
+              <span>&#10084;&#65039; HEALTH</span>
+              <span id="hud-health-text" class="mono">100%</span>
+            </div>
+            <div class="meter-track">
+              <div id="hud-health-fill" class="meter-fill health-fill" style="width:100%"></div>
+            </div>
+          </div>
+          <div class="meter-box" id="hud-water-box">
+            <div class="meter-top">
+              <span>&#128167; WATER</span>
+              <span id="hud-water-text" class="mono">100%</span>
+            </div>
+            <div class="meter-track">
+              <div id="hud-water-fill" class="meter-fill water-fill" style="width:100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-controls">
+          <button id="btn-hud-sound" class="btn-icon-only" title="Toggle Sound">&#128266;</button>
+          <button id="btn-hud-pause" class="btn btn-small btn-secondary">&#10074;&#10074; PAUSE</button>
+          <button id="btn-hud-restart" class="btn btn-small btn-outline">&#8635; RESTART</button>
+          <button id="btn-hud-home" class="btn btn-small btn-outline">&#8962; HOME</button>
+        </div>
+      </header>
+
+      <!-- Objective Strip -->
+      <div class="objective-strip">
+        <div class="obj-item">
+          <span class="obj-tag">STARS</span>
+          <span id="hud-stars-progress" class="mono cyan-text">0 / 3</span>
+        </div>
+        <div class="obj-item obj-main">
+          <span class="obj-tag">OBJECTIVE</span>
+          <span id="hud-objective-text">Follow the first glowing cyan star!</span>
+        </div>
+        <div id="hud-interact-hint" class="interact-pill hidden">
+          Press <strong>E</strong> or tap <strong>INTERACT</strong>
+        </div>
+      </div>
+
+      <!-- Main Workspace: Canvas + Side Hint Lifelines -->
+      <div class="game-workspace">
+        <div class="canvas-stage">
+          <canvas id="game-canvas" width="960" height="580"></canvas>
+          <div id="game-feedback-banner" class="game-feedback hidden"></div>
+
+          <!-- Mobile / Touch On-screen Controls -->
+          <div id="touch-controls" class="touch-controls">
+            <div class="dpad">
+              <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">&#9650;</button>
+              <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">&#9664;</button>
+              <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">&#9660;</button>
+              <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">&#9654;</button>
+            </div>
+            <button id="btn-touch-interact" class="btn-touch-interact">E<br/><span>USE</span></button>
+          </div>
+        </div>
+
+        <!-- Hint Lifelines Sidebar -->
+        <aside class="lifelines-panel">
+          <div class="lifelines-header">
+            <h3>&#128161; HINT LIFELINES</h3>
+            <span id="hud-hints-left" class="hints-count">3 / 3 Left</span>
+          </div>
+          <p class="lifelines-sub">Each lifeline works once per attempt based on your current position.</p>
+
+          <div class="lifelines-buttons">
+            <button id="btn-hint-1" class="btn-lifeline">
+              <span class="lifeline-num">1</span>
+              <span class="lifeline-info">
+                <strong>STAR CLUE</strong>
+                <small>Subtle direction clue</small>
+              </span>
+            </button>
+            <button id="btn-hint-2" class="btn-lifeline">
+              <span class="lifeline-num">2</span>
+              <span class="lifeline-info">
+                <strong>ROUTE GUIDANCE</strong>
+                <small>Highlights target briefly</small>
+              </span>
+            </button>
+            <button id="btn-hint-3" class="btn-lifeline">
+              <span class="lifeline-num">3</span>
+              <span class="lifeline-info">
+                <strong>REVEAL THE NEXT MOVE</strong>
+                <small>Shows exact arrow &amp; step</small>
+              </span>
+            </button>
+          </div>
+
+          <div id="hint-output-box" class="hint-output empty">
+            <span id="hint-output-title" class="hint-output-title">No hint active</span>
+            <p id="hint-output-text">Need guidance? Use one of your 3 lifelines above.</p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ==================== PAUSE OVERLAY ==================== -->
+      <div id="overlay-pause" class="game-overlay hidden">
+        <div class="overlay-card">
+          <div class="overlay-icon">&#10074;&#10074;</div>
+          <h2>GAME PAUSED</h2>
+          <p>The desert night waits in silence.</p>
+          <div class="overlay-actions">
+            <button id="btn-resume" class="btn btn-primary btn-lg">&#9654; RESUME</button>
+            <button id="btn-pause-restart" class="btn btn-secondary">RESTART LEVEL</button>
+            <button id="btn-pause-menu" class="btn btn-outline">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WIN OVERLAY ==================== -->
+      <div id="overlay-win" class="game-overlay hidden">
+        <div class="overlay-card win-card">
+          <div class="overlay-stars" id="win-star-rating">&#9733;&#9733;&#9733;</div>
+          <h2>JOURNEY COMPLETED!</h2>
+          <p id="win-subtitle" class="overlay-sub">You navigated the stars safely.</p>
+
+          <div class="result-stats">
+            <div class="res-row"><span>Final Score</span><strong id="win-score" class="mono">0</strong></div>
+            <div class="res-row"><span>Completion Time</span><strong id="win-time" class="mono">00:00</strong></div>
+            <div class="res-row"><span>Checkpoints Reached</span><strong id="win-checkpoints" class="mono">3 / 3</strong></div>
+            <div class="res-row"><span>Water Remaining</span><strong id="win-water" class="mono">80%</strong></div>
+            <div class="res-row"><span>Hints Used</span><strong id="win-hints" class="mono">0 / 3</strong></div>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="btn-win-next" class="btn btn-primary btn-lg">NEXT LEVEL &#9654;</button>
+            <button id="btn-win-replay" class="btn btn-secondary">REPLAY</button>
+            <button id="btn-win-levels" class="btn btn-outline">LEVEL SELECTION</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== LOSE OVERLAY ==================== -->
+      <div id="overlay-lose" class="game-overlay hidden">
+        <div class="overlay-card lose-card">
+          <div class="overlay-icon lose-icon">&#9760;</div>
+          <h2>LOST IN THE DESERT!</h2>
+          <p id="lose-reason" class="overlay-sub">Your survival resources ran out.</p>
+
+          <div class="overlay-actions">
+            <button id="btn-lose-retry" class="btn btn-primary btn-lg">&#8635; TRY AGAIN</button>
+            <button id="btn-lose-levels" class="btn btn-outline">LEVEL SELECTION</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== FINAL VICTORY OVERLAY (LEVEL 5) ==================== -->
+      <div id="overlay-victory" class="game-overlay hidden">
+        <canvas id="victory-confetti-canvas" aria-hidden="true"></canvas>
+        <div class="overlay-card victory-card">
+          <div class="overlay-stars victory-crown">&#127775; &#9733; &#127775;</div>
+          <h2>YOU SURVIVED THE DESERT NIGHT!</h2>
+          <p class="overlay-sub">You mastered every constellation, avoided every nocturnal danger, and reached the Deep Desert Sanctuary!</p>
+
+          <div class="victory-levels-row" id="victory-levels-row">
+            <!-- 5 level completion badges -->
+          </div>
+
+          <div class="result-stats">
+            <div class="res-row"><span>Final Overall Score</span><strong id="victory-total-score" class="mono">0</strong></div>
+            <div class="res-row"><span>Total Completion Time</span><strong id="victory-total-time" class="mono">00:00</strong></div>
+            <div class="res-row"><span>Level 5 Score</span><strong id="victory-l5-score" class="mono">0</strong></div>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="btn-victory-again" class="btn btn-primary btn-lg">&#8635; PLAY AGAIN</button>
+            <button id="btn-victory-levels" class="btn btn-outline">LEVEL SELECTION</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RESET PROGRESS MODAL ==================== -->
+    <div id="modal-reset" class="game-overlay hidden">
+      <div class="overlay-card modal-sm">
+        <h3>Reset All Progress?</h3>
+        <p>This will lock Levels 2–5 and clear your saved best scores and times.</p>
+        <div class="overlay-actions row-actions">
+          <button id="btn-reset-cancel" class="btn btn-outline">CANCEL</button>
+          <button id="btn-reset-confirm" class="btn btn-danger">YES, RESET</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/ui.js"></script>
+</body>
+</html>
