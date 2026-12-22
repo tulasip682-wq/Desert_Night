@@ -435,6 +435,9 @@
       const vx = mx * p.speed * speedMult + gustForceX + stormForceX;
       const vy = my * p.speed * speedMult + gustForceY;
 
+      // Safety push if a shifting dune just rose onto the player
+      this._resolveRisingDuneOverlap();
+
       // Sliding collision X then Y
       this._movePlayerWithCollision(vx * dt, vy * dt);
 
@@ -681,10 +684,41 @@
       return false;
     }
 
+    _getDuneState(dune, elapsed) {
+      const t = (elapsed + (dune.phase || 0)) % dune.period;
+      if (t < dune.warnDur) return "warning";
+      if (t < dune.warnDur + dune.activeDur) return "raised";
+      return "dormant";
+    }
+
+    _resolveRisingDuneOverlap() {
+      const p = this.state.player;
+      for (const dune of (this.level.shiftingDunes || [])) {
+        if (this._getDuneState(dune, this.state.elapsed) !== "raised") continue;
+        if (!this._circleRectCollide(p.x, p.y, p.r, dune)) continue;
+
+        const dLeft = Math.abs(p.x - (dune.x - p.r - 2));
+        const dRight = Math.abs(p.x - (dune.x + dune.w + p.r + 2));
+        const dTop = Math.abs(p.y - (dune.y - p.r - 2));
+        const dBottom = Math.abs(p.y - (dune.y + dune.h + p.r + 2));
+        const min = Math.min(dLeft, dRight, dTop, dBottom);
+
+        if (min === dLeft) p.x = Math.max(20, dune.x - p.r - 2);
+        else if (min === dRight) p.x = Math.min(WORLD.width - 20, dune.x + dune.w + p.r + 2);
+        else if (min === dTop) p.y = Math.max(WORLD.horizonY + 18, dune.y - p.r - 2);
+        else p.y = Math.min(WORLD.height - 20, dune.y + dune.h + p.r + 2);
+      }
+    }
+
     _getSolidRects() {
       const arr = [...this.level.obstacles];
       for (const g of this.level.gates) {
         if (!this.state.openedGates[g.id]) arr.push(g);
+      }
+      for (const dune of (this.level.shiftingDunes || [])) {
+        if (this._getDuneState(dune, this.state.elapsed) === "raised") {
+          arr.push(dune);
+        }
       }
       return arr;
     }
@@ -792,7 +826,8 @@
       // 6. False Stars
       this._drawFalseStars(ctx, lvl, timeSec);
 
-      // 7. Obstacles, Gates & Switches
+      // 7. Obstacles, Shifting Dunes, Gates & Switches
+      this._drawShiftingDunes(ctx, lvl, s, timeSec);
       this._drawObstaclesAndGates(ctx, lvl, s, timeSec);
       this._drawSwitches(ctx, lvl, s, timeSec);
 
@@ -1290,6 +1325,52 @@
         ctx.strokeStyle = stroke;
         ctx.lineWidth = 1.2;
         ctx.stroke();
+      }
+    }
+
+    _drawShiftingDunes(ctx, lvl, s, t) {
+      for (const dune of (lvl.shiftingDunes || [])) {
+        const state = this._getDuneState(dune, s.elapsed);
+        ctx.save();
+        if (state === "dormant") {
+          ctx.strokeStyle = "rgba(212, 163, 115, 0.3)";
+          ctx.setLineDash([4, 5]);
+          ctx.strokeRect(dune.x, dune.y, dune.w, dune.h);
+          ctx.fillStyle = "rgba(235, 210, 173, 0.45)";
+          ctx.font = "10px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("LOW SAND", dune.x + dune.w / 2, dune.y + dune.h / 2 + 3);
+        } else if (state === "warning") {
+          const pulse = 0.22 + 0.18 * Math.sin(t * 14);
+          ctx.fillStyle = `rgba(246, 201, 69, ${pulse})`;
+          ctx.fillRect(dune.x, dune.y, dune.w, dune.h);
+          ctx.strokeStyle = "#f6c945";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.strokeRect(dune.x, dune.y, dune.w, dune.h);
+          ctx.fillStyle = "#f6c945";
+          ctx.font = "bold 10px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("RISING!", dune.x + dune.w / 2, dune.y + dune.h / 2 + 3);
+        } else {
+          ctx.fillStyle = "#8a5a32";
+          ctx.strokeStyle = "#ebd2ad";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(dune.x, dune.y, dune.w, dune.h, 8);
+          } else {
+            ctx.rect(dune.x, dune.y, dune.w, dune.h);
+          }
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#fef3c7";
+          ctx.font = "bold 10px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("DUNE", dune.x + dune.w / 2, dune.y + dune.h / 2 + 3);
+        }
+        ctx.restore();
       }
     }
 

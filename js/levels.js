@@ -257,7 +257,11 @@
       sandstorms: [
         { width: 320, period: 16.0, warnDur: 2.8, activeDur: 8.5, phase: 2.0, dir: 1, waterDrainExtra: 2.2 }
       ],
-      shiftingDunes: [],
+      shiftingDunes: [
+        { x: 445, y: 250, w: 38, h: 135, period: 10.0, activeDur: 4.5, warnDur: 2.5, phase: 0.0, label: "Central Dune" },
+        { x: 615, y: 410, w: 38, h: 150, period: 11.0, activeDur: 4.5, warnDur: 2.5, phase: 5.5, label: "South Dune" },
+        { x: 790, y: 105, w: 38, h: 140, period: 12.0, activeDur: 4.5, warnDur: 2.5, phase: 2.0, label: "Canyon Dune" }
+      ],
       hazards: [],
       intro: {
         description: "A volatile desert corridor swept by blinding moving sandstorms and restless shifting dunes.",
