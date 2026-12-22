@@ -217,79 +217,64 @@
 
     {
       id: 4,
-      name: "THE LOST CONSTELLATION",
+      name: "THE SANDSTORM PASSAGE",
       difficulty: "Hard",
       difficultyClass: "badge-hard",
-      environment: "Ancient Desert Ruins",
-      skyTint: ["#070b22", "#291445"],
-      sandTint: ["#392926", "#20171a"],
+      environment: "Sandstorm Passage",
+      skyTint: ["#090c1e", "#362038"],
+      sandTint: ["#4d3221", "#241612"],
       previewColor: "#f87171",
       guidedRoute: false,
       timeLimit: null,
-      eclipseCycle: true,
+      eclipseCycle: false,
       startWater: 100,
-      waterDrainMove: 4.5,
-      waterDrainIdle: 0.4,
-      playerStart: { x: 85, y: 495 },
-      destination: { x: 880, y: 155, r: 28, label: "Ancient Temple" },
+      waterDrainMove: 4.3,
+      waterDrainIdle: 0.38,
+      playerStart: { x: 80, y: 490 },
+      destination: { x: 880, y: 165, r: 28, label: "Shelter Canyon" },
       stars: [
-        { id: 1, x: 185, y: 335, label: "Ruin Entry" },
-        { id: 2, x: 365, y: 165, label: "Pedestal Star" },
-        { id: 3, x: 525, y: 315, label: "Lost Star I", hiddenUntilSwitch: "switch1" },
-        { id: 4, x: 710, y: 200, label: "Lost Star II", hiddenUntilSwitch: "switch1" },
-        { id: 5, x: 775, y: 455, label: "Sanctum Star" }
+        { id: 1, x: 195, y: 315, label: "Gale Star" },
+        { id: 2, x: 355, y: 170, label: "Ridge Beacon" },
+        { id: 3, x: 525, y: 465, label: "Dune Eye", obscured: true },
+        { id: 4, x: 705, y: 205, label: "Storm Crest", obscured: true },
+        { id: 5, x: 785, y: 445, label: "Passage Star" }
       ],
-      falseStars: [
-        { x: 165, y: 495, label: "Cursed Star" },
-        { x: 525, y: 495, label: "Ruin Mirage" }
-      ],
+      falseStars: [],
       oases: [
-        { x: 400, y: 495, amount: 40, label: "Temple Basin" },
-        { x: 550, y: 155, amount: 35, label: "North Cistern" }
+        { x: 370, y: 495, amount: 40, label: "Dune Spring" },
+        { x: 695, y: 315, amount: 35, label: "Canyon Basin" }
       ],
       obstacles: [
-        { x: 280, y: 240, w: 38, h: 195 },
-        { x: 455, y: 105, w: 38, h: 145 },
-        { x: 610, y: 245, w: 38, h: 170 },
-        { x: 790, y: 100, w: 38, h: 125 },
-        { x: 790, y: 350, w: 38, h: 55 }
+        { x: 270, y: 235, w: 38, h: 175 },
+        { x: 445, y: 105, w: 38, h: 145 },
+        { x: 615, y: 245, w: 38, h: 165 },
+        { x: 790, y: 245, w: 38, h: 145 }
       ],
-      gates: [
-        { id: "gate1", x: 790, y: 225, w: 38, h: 125, label: "Temple Seal Gate" }
-      ],
-      switches: [
-        { id: "switch1", x: 225, y: 155, revealsHidden: true, label: "Star Alignment Pedestal" },
-        { id: "switch2", x: 625, y: 495, opensGate: "gate1", label: "Temple Gate Switch" }
-      ],
-      quicksands: [
-        { x: 365, y: 350, r: 42 },
-        { x: 695, y: 330, r: 38 }
-      ],
+      gates: [],
+      switches: [],
+      quicksands: [],
       sandGusts: [],
-      hazards: [
-        { type: "scorpion", x1: 115, y1: 235, x2: 260, y2: 235, speed: 95 },
-        { type: "stalker", x1: 490, y1: 205, x2: 490, y2: 435, speed: 108 },
-        { type: "snake", x1: 665, y1: 150, x2: 760, y2: 295, speed: 122 },
-        { type: "scorpion", x1: 650, y1: 415, x2: 865, y2: 415, speed: 106 }
-      ],
+      sandstorms: [],
+      shiftingDunes: [],
+      hazards: [],
       intro: {
-        description: "Broken obsidian ruins conceal two missing stars of the constellation. Periodic Shadow Eclipses sweep the ruins.",
-        mission: "Align the Star Pedestal to reveal hidden stars, open the Temple Seal Gate, and reach the Ancient Temple.",
+        description: "A volatile desert corridor swept by blinding moving sandstorms and restless shifting dunes.",
+        mission: "Follow all 5 stars through the Sandstorm Passage and reach Shelter Canyon safely.",
         challenges: [
-          "Two hidden star checkpoints remain invisible until you activate the Star Alignment Pedestal.",
-          "A fast Shadow Stalker guards the central ruins (moves faster during Shadow Eclipses).",
-          "Two ancient mechanisms must be triggered with E."
+          "Moving Sandstorm fronts periodically sweep the desert and reduce visibility.",
+          "Shifting Sand Dunes rise to block passages after a clear warning pulse.",
+          "Obscured stars fade into the swirling dust until you approach."
         ],
         controls: [
-          "Move with WASD / Arrow Keys.",
-          "Press E near the Star Alignment Pedestal (NW) and Temple Gate Switch (SE).",
-          "Watch out for Shadow Eclipse pulses every 12 seconds."
+          "Move with WASD, Arrow Keys, or click/drag.",
+          "Read the sky constellation before the storm reduces your visibility.",
+          "Wait for warning pulses when shifting dunes block a corridor."
         ],
-        resourceInfo: "High Water drain. Use both the Temple Basin and North Cistern to survive the long detour."
+        resourceInfo: "High Water drain (4.3%/s moving). Two Oasis springs (+40% and +35%) support your crossing."
       },
       hints: {
-        clue1: "Visit the northwestern Star Alignment Pedestal after the first star to make the missing central stars appear.",
-        falseWarning: "Ignore the glowing red stars along the southern ruin edge!"
+        clue1: "Climb north past the first rock ridge, then track the constellation south before heading east.",
+        falseWarning: "Watch out for deceptive red mirage stars hidden in the storm haze!"
       }
     },
 
