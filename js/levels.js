@@ -239,7 +239,10 @@
         { id: 4, x: 705, y: 205, label: "Storm Crest", obscured: true },
         { id: 5, x: 785, y: 445, label: "Passage Star" }
       ],
-      falseStars: [],
+      falseStars: [
+        { x: 165, y: 495, label: "Storm Mirage" },
+        { x: 530, y: 160, label: "False Beacon" }
+      ],
       oases: [
         { x: 370, y: 495, amount: 40, label: "Dune Spring" },
         { x: 695, y: 315, amount: 35, label: "Canyon Basin" }
@@ -252,7 +255,10 @@
       ],
       gates: [],
       switches: [],
-      quicksands: [],
+      quicksands: [
+        { x: 355, y: 340, r: 42 },
+        { x: 540, y: 310, r: 40 }
+      ],
       sandGusts: [],
       sandstorms: [
         { width: 320, period: 16.0, warnDur: 2.8, activeDur: 8.5, phase: 2.0, dir: 1, waterDrainExtra: 2.2 }
@@ -262,7 +268,12 @@
         { x: 615, y: 410, w: 38, h: 150, period: 11.0, activeDur: 4.5, warnDur: 2.5, phase: 5.5, label: "South Dune" },
         { x: 790, y: 105, w: 38, h: 140, period: 12.0, activeDur: 4.5, warnDur: 2.5, phase: 2.0, label: "Canyon Dune" }
       ],
-      hazards: [],
+      hazards: [
+        { type: "scorpion", x1: 110, y1: 235, x2: 250, y2: 235, speed: 95 },
+        { type: "snake", x1: 325, y1: 425, x2: 590, y2: 425, speed: 120 },
+        { type: "scorpion", x1: 520, y1: 170, x2: 755, y2: 170, speed: 102 },
+        { type: "snake", x1: 685, y1: 365, x2: 775, y2: 520, speed: 115 }
+      ],
       intro: {
         description: "A volatile desert corridor swept by blinding moving sandstorms and restless shifting dunes.",
         mission: "Follow all 5 stars through the Sandstorm Passage and reach Shelter Canyon safely.",
