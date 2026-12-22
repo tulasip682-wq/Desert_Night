@@ -32,12 +32,7 @@
   let confettiRaf = null;
   let menuRaf = null;
 
-  function formatTime(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-  }
+  const formatTime = DN.Utils.formatTime;
 
   function showScreen(name) {
     Object.keys(screens).forEach((k) => {

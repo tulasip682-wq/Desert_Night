@@ -5,11 +5,8 @@
 (function (global) {
   "use strict";
 
-  const WORLD = {
-    width: 960,
-    height: 580,
-    horizonY: 95
-  };
+  const DN = global.DesertNight || {};
+  const WORLD = DN.WORLD || { width: 960, height: 580, horizonY: 95 };
 
   const LEVELS = [
     {
@@ -431,6 +428,9 @@
   }
 
   function getCompassDirection(fromX, fromY, toX, toY) {
+    if (DN.Utils && DN.Utils.getCompassDirection) {
+      return DN.Utils.getCompassDirection(fromX, fromY, toX, toY);
+    }
     const dx = toX - fromX;
     const dy = toY - fromY;
     const angle = Math.atan2(dy, dx) * (180 / Math.PI);

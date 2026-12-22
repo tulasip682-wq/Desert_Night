@@ -578,11 +578,7 @@
     }
 
     _circleRectCollide(cx, cy, cr, rect) {
-      const nearX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
-      const nearY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
-      const dx = cx - nearX;
-      const dy = cy - nearY;
-      return dx * dx + dy * dy < cr * cr;
+      return DN.Utils.circleRectCollide(cx, cy, cr, rect);
     }
 
     _triggerWin() {
