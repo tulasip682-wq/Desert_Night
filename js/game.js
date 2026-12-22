@@ -266,9 +266,12 @@
           this.state.score += 180;
           DN.Sound.switchActivate();
           this._spawnParticles(sw.x, sw.y, "#f6c945", 18);
+          this._spawnFloatingText(sw.x, sw.y - 18, "+180 PTS", "#f6c945");
 
           if (sw.opensGate) {
             this.state.openedGates[sw.opensGate] = true;
+            const gate = this.level.gates.find((g) => g.id === sw.opensGate);
+            if (gate) this._spawnParticles(gate.x + gate.w / 2, gate.y + gate.h / 2, "#4ade80", 22);
             this._showFeedback(`${sw.label} activated! Sand Gate opened!`, "success");
           } else if (sw.revealsHidden) {
             this._showFeedback(`${sw.label} aligned! Hidden stars revealed!`, "success");
@@ -1254,6 +1257,16 @@
         const near = Math.hypot(p.x - sw.x, p.y - sw.y) <= 52;
         ctx.save();
         ctx.translate(sw.x, sw.y);
+
+        if (!active && near) {
+          ctx.strokeStyle = "rgba(0, 229, 255, 0.45)";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 52, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
 
         // Pedestal base
         ctx.fillStyle = active ? "#14532d" : "#3b2c54";

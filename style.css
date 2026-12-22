@@ -767,6 +767,7 @@ html, body {
   padding: 3px 10px;
   border-radius: 8px;
   font-size: 0.8rem;
+  cursor: pointer;
   animation: pulseBar 0.8s infinite alternate;
 }
 

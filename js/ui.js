@@ -693,6 +693,9 @@
     document.getElementById("btn-touch-interact").addEventListener("click", () => {
       if (game) game.tryInteract();
     });
+    document.getElementById("hud-interact-hint").addEventListener("click", () => {
+      if (game) game.tryInteract();
+    });
   }
 
   document.addEventListener("DOMContentLoaded", initUI);
