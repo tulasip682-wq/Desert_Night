@@ -334,10 +334,10 @@
         { x: 525, y: 105, w: 38, h: 175 },
         { x: 525, y: 365, w: 38, h: 135 },
         { x: 785, y: 105, w: 38, h: 245 },
-        { x: 785, y: 490, w: 38, h: 90 }
+        { x: 785, y: 515, w: 38, h: 65 }
       ],
       gates: [
-        { id: "gate1", x: 785, y: 350, w: 38, h: 140, label: "Oasis Sanctuary Gate" }
+        { id: "gate1", x: 785, y: 350, w: 38, h: 165, label: "Oasis Sanctuary Gate" }
       ],
       switches: [
         { id: "switch1", x: 325, y: 145, revealsHidden: true, label: "Celestial Altar" },
@@ -347,12 +347,23 @@
         { x: 380, y: 325, r: 42 },
         { x: 645, y: 270, r: 40 }
       ],
-      sandGusts: [],
-      sandstorms: [],
+      sandGusts: [
+        { x: 315, y: 215, w: 190, h: 90, dirX: 0, dirY: 1, period: 6.5, activeDur: 2.0, warnDur: 1.5, phase: 0.5 },
+        { x: 580, y: 315, w: 185, h: 90, dirX: -1, dirY: 0, period: 7.0, activeDur: 2.0, warnDur: 1.5, phase: 3.5 }
+      ],
+      sandstorms: [
+        { width: 270, period: 20.0, warnDur: 3.0, activeDur: 7.5, phase: 5.0, dir: -1, waterDrainExtra: 2.0 }
+      ],
       shiftingDunes: [
         { x: 525, y: 280, w: 38, h: 85, period: 10.5, activeDur: 4.0, warnDur: 2.5, phase: 1.5, label: "Shortcut Dune" }
       ],
-      hazards: [],
+      hazards: [
+        { type: "scorpion", x1: 95, y1: 235, x2: 245, y2: 235, speed: 102 },
+        { type: "snake", x1: 330, y1: 410, x2: 500, y2: 410, speed: 126 },
+        { type: "stalker", x1: 470, y1: 145, x2: 470, y2: 390, speed: 110 },
+        { type: "scorpion", x1: 585, y1: 430, x2: 755, y2: 430, speed: 114 },
+        { type: "stalker", x1: 650, y1: 140, x2: 755, y2: 295, speed: 116 }
+      ],
       intro: {
         description: "The ultimate nocturnal crossing through the deep desert toward the life-saving Final Oasis.",
         mission: "Complete the 6-star constellation, trigger both ancient mechanisms, and reach The Final Oasis before midnight freeze!",
