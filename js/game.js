@@ -792,9 +792,17 @@
         const sy = mapY(st.y);
         const done = Boolean(s.collectedStars[st.id]);
         const isNext = idx === s.nextStarIndex;
+        if (isNext) {
+          const skyPulse = 6 + Math.sin(t * 5) * 2;
+          ctx.strokeStyle = "rgba(0, 229, 255, 0.55)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(sx, sy, skyPulse, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.fillStyle = done ? "#4ade80" : isNext ? "#00e5ff" : "rgba(235, 245, 255, 0.7)";
         ctx.beginPath();
-        ctx.arc(sx, sy, isNext ? 3.5 : 2.5, 0, Math.PI * 2);
+        ctx.arc(sx, sy, isNext ? 3.8 : 2.5, 0, Math.PI * 2);
         ctx.fill();
       });
 
@@ -1055,13 +1063,13 @@
         ctx.translate(st.x, st.y);
 
         // Glow aura
-        const pulse = isNext ? 22 + Math.sin(t * 5) * 4 : 15;
+        const pulse = isNext ? 24 + Math.sin(t * 5) * 4 : 15;
         const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, pulse);
         if (done) {
           aura.addColorStop(0, "rgba(74, 222, 128, 0.7)");
           aura.addColorStop(1, "rgba(74, 222, 128, 0)");
         } else {
-          aura.addColorStop(0, "rgba(0, 229, 255, 0.8)");
+          aura.addColorStop(0, "rgba(0, 229, 255, 0.85)");
           aura.addColorStop(1, "rgba(0, 229, 255, 0)");
         }
         ctx.fillStyle = aura;
@@ -1069,14 +1077,27 @@
         ctx.arc(0, 0, pulse, 0, Math.PI * 2);
         ctx.fill();
 
-        // 4-point star shape
+        // Active target rotating navigation ring
+        if (isNext && !done) {
+          ctx.save();
+          ctx.rotate(t * 1.8);
+          ctx.strokeStyle = "rgba(0, 229, 255, 0.75)";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 19, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5-point star shape
         this._drawStarShape(ctx, 0, 0, 5, isNext ? 13 : 10, 5, done ? "#4ade80" : "#00e5ff", "#ffffff");
 
-        // Number tag
+        // Number tag + active label
         ctx.fillStyle = "#ffffff";
         ctx.font = "bold 11px Segoe UI, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(done ? `✓ ${st.id}` : `${st.id}`, 0, -16);
+        ctx.fillText(done ? `✓ ${st.id}` : isNext ? `★ ${st.id}` : `${st.id}`, 0, -18);
         ctx.restore();
       });
     }
