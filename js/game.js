@@ -1794,10 +1794,30 @@
     ctx.arc(w * 0.1, skyH * 0.5, 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Obstacles
+    // Obstacles & Gates
     ctx.fillStyle = "#2b2238";
     for (const obs of level.obstacles) {
       ctx.fillRect(obs.x * sx, obs.y * sy, obs.w * sx, obs.h * sy);
+    }
+    ctx.fillStyle = "#92400e";
+    for (const g of (level.gates || [])) {
+      ctx.fillRect(g.x * sx, g.y * sy, g.w * sx, g.h * sy);
+    }
+
+    // Shifting Dunes preview
+    ctx.fillStyle = "rgba(217, 119, 6, 0.55)";
+    for (const sd of (level.shiftingDunes || [])) {
+      ctx.fillRect(sd.x * sx, sd.y * sy, sd.w * sx, sd.h * sy);
+    }
+
+    // Sandstorm haze preview
+    if (level.sandstorms && level.sandstorms.length > 0) {
+      const stormGrad = ctx.createLinearGradient(w * 0.25, 0, w * 0.65, 0);
+      stormGrad.addColorStop(0, "rgba(180, 110, 52, 0)");
+      stormGrad.addColorStop(0.5, "rgba(180, 110, 52, 0.45)");
+      stormGrad.addColorStop(1, "rgba(180, 110, 52, 0)");
+      ctx.fillStyle = stormGrad;
+      ctx.fillRect(0, skyH, w, h - skyH);
     }
 
     // Quicksand
