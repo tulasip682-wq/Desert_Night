@@ -266,8 +266,21 @@ html, body {
   color: var(--sand);
   font-size: 1rem;
   font-style: italic;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   opacity: 0.92;
+}
+
+.menu-progress-pill {
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(246, 201, 69, 0.12);
+  border: 1px solid rgba(246, 201, 69, 0.4);
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .menu-buttons {

@@ -34,13 +34,30 @@
 
   const formatTime = DN.Utils.formatTime;
 
+  function syncMenuProgressUI() {
+    const state = DN.Storage.getState();
+    const completedCount = Object.keys(state.completedLevels).filter((k) => state.completedLevels[k]).length;
+    const pill = document.getElementById("menu-progress-pill");
+    const playLabel = document.getElementById("btn-play-label");
+    if (pill) {
+      pill.textContent = `Stage ${state.unlockedLevel} / 5 Unlocked \u2022 ${completedCount} Completed`;
+    }
+    if (playLabel) {
+      playLabel.textContent = state.unlockedLevel > 1 ? `CONTINUE (LEVEL ${state.unlockedLevel})` : "PLAY GAME";
+    }
+  }
+
   function showScreen(name) {
     Object.keys(screens).forEach((k) => {
       screens[k].classList.toggle("active", k === name);
     });
     hideAllOverlays();
-    if (name === "menu") startMenuAnimation();
-    else stopMenuAnimation();
+    if (name === "menu") {
+      syncMenuProgressUI();
+      startMenuAnimation();
+    } else {
+      stopMenuAnimation();
+    }
   }
 
   function hideAllOverlays() {
@@ -147,6 +164,23 @@
         });
         ctx.stroke();
         ctx.setLineDash([]);
+      }
+
+      // Subtle periodic shooting star across the upper sky
+      const shootPhase = t % 6.5;
+      if (shootPhase < 0.7) {
+        const prog = shootPhase / 0.7;
+        const sx = w * (0.2 + prog * 0.35);
+        const sy = h * (0.08 + prog * 0.14);
+        const tailGrad = ctx.createLinearGradient(sx, sy, sx - 55, sy - 22);
+        tailGrad.addColorStop(0, "rgba(0, 229, 255, 0.9)");
+        tailGrad.addColorStop(1, "rgba(0, 229, 255, 0)");
+        ctx.strokeStyle = tailGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - 55, sy - 22);
+        ctx.stroke();
       }
 
       // Distant mountains
@@ -527,6 +561,7 @@
   function initUI() {
     DN.Sound.init(DN.Storage.isSoundEnabled());
     syncSoundUI();
+    syncMenuProgressUI();
     startMenuAnimation();
 
     // Main Menu
