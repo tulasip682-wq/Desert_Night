@@ -189,6 +189,8 @@
         activeHint: null, // { target, showArrow, timer }
         eclipseActive: false,
         inQuicksand: false,
+        inSandstorm: false,
+        stormWarning: false,
         shakeTimer: 0,
         hazards: levelConfig.hazards.map((h) => ({
           ...h,
@@ -409,8 +411,28 @@
         }
       }
 
-      const speedMult = inQuicksand ? 0.48 : 1.0;
-      const vx = mx * p.speed * speedMult + gustForceX;
+      // Check Sandstorms
+      let stormForceX = 0;
+      let stormDrainExtra = 0;
+      let inSandstorm = false;
+      let stormWarning = false;
+      for (const st of (lvl.sandstorms || [])) {
+        const info = this._getSandstormInfo(st, s.elapsed);
+        if (info.status === "warning") {
+          stormWarning = true;
+        } else if (info.status === "active") {
+          if (p.x >= info.x && p.x <= info.x + info.width) {
+            inSandstorm = true;
+            stormForceX += info.dir * 38;
+            stormDrainExtra += info.waterDrainExtra || 2.0;
+          }
+        }
+      }
+      s.inSandstorm = inSandstorm;
+      s.stormWarning = stormWarning;
+
+      const speedMult = (inQuicksand ? 0.48 : 1.0) * (inSandstorm ? 0.82 : 1.0);
+      const vx = mx * p.speed * speedMult + gustForceX + stormForceX;
       const vy = my * p.speed * speedMult + gustForceY;
 
       // Sliding collision X then Y
@@ -450,6 +472,7 @@
       let drain = p.moving ? lvl.waterDrainMove : lvl.waterDrainIdle;
       if (inQuicksand) drain *= 2.8;
       if (inActiveGust) drain += 7.5;
+      if (inSandstorm) drain += stormDrainExtra;
       s.water = Math.max(0, s.water - drain * dt);
 
       if (s.water <= 25 && !this.lowWaterWarned) {
@@ -590,6 +613,28 @@
       if (t < gust.warnDur) return "warning";
       if (t < gust.warnDur + gust.activeDur) return "active";
       return "calm";
+    }
+
+    _getSandstormInfo(storm, elapsed) {
+      const t = (elapsed + (storm.phase || 0)) % storm.period;
+      if (t < storm.warnDur) {
+        return { status: "warning", dir: storm.dir || 1, width: storm.width };
+      }
+      if (t < storm.warnDur + storm.activeDur) {
+        const prog = (t - storm.warnDur) / storm.activeDur;
+        const dir = storm.dir || 1;
+        const startX = dir > 0 ? -storm.width : WORLD.width;
+        const endX = dir > 0 ? WORLD.width : -storm.width;
+        const x = startX + (endX - startX) * prog;
+        return {
+          status: "active",
+          x,
+          width: storm.width,
+          dir,
+          waterDrainExtra: storm.waterDrainExtra || 2.0
+        };
+      }
+      return { status: "calm" };
     }
 
     _movePlayerWithCollision(dx, dy) {
@@ -760,7 +805,10 @@
       // 10. Player Character
       this._drawPlayer(ctx, s, timeSec);
 
-      // 11. Particles, Floating Resource Popups & Active Hint Overlay
+      // 11. Sandstorm Front & Visibility Veil
+      this._drawSandstorms(ctx, lvl, s, timeSec);
+
+      // 12. Particles, Floating Resource Popups & Active Hint Overlay
       this._drawParticles(ctx);
       this._drawFloatingTexts(ctx);
       this._drawHintOverlay(ctx, s, timeSec);
@@ -773,7 +821,7 @@
         ctx.strokeRect(5, WORLD.horizonY + 5, WORLD.width - 10, WORLD.height - WORLD.horizonY - 10);
       }
 
-      // 12. Shadow Eclipse Atmosphere (Levels 4 & 5)
+      // 13. Shadow Eclipse Atmosphere (Levels 4 & 5)
       if (s.eclipseActive) {
         ctx.fillStyle = "rgba(8, 5, 22, 0.34)";
         ctx.fillRect(0, WORLD.horizonY, WORLD.width, WORLD.height - WORLD.horizonY);
@@ -995,6 +1043,66 @@
           }
         }
         ctx.restore();
+      }
+    }
+
+    _drawSandstorms(ctx, lvl, s, t) {
+      const storms = lvl.sandstorms || [];
+      if (!storms.length) return;
+      const p = s.player;
+
+      for (const st of storms) {
+        const info = this._getSandstormInfo(st, s.elapsed);
+        if (info.status === "warning") {
+          const edgeX = info.dir > 0 ? 0 : WORLD.width - 42;
+          const pulse = 0.22 + 0.16 * Math.sin(t * 10);
+          ctx.save();
+          ctx.fillStyle = `rgba(230, 126, 34, ${pulse})`;
+          ctx.fillRect(edgeX, WORLD.horizonY, 42, WORLD.height - WORLD.horizonY);
+          ctx.fillStyle = "#f6c945";
+          ctx.font = "bold 12px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("SANDSTORM APPROACHING!", WORLD.width / 2, WORLD.horizonY + 22);
+          ctx.restore();
+        } else if (info.status === "active") {
+          ctx.save();
+          // Sweeping sandstorm wall
+          const grad = ctx.createLinearGradient(info.x, 0, info.x + info.width, 0);
+          grad.addColorStop(0, "rgba(180, 110, 52, 0)");
+          grad.addColorStop(0.2, "rgba(180, 110, 52, 0.55)");
+          grad.addColorStop(0.8, "rgba(165, 98, 45, 0.58)");
+          grad.addColorStop(1, "rgba(180, 110, 52, 0)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(info.x, WORLD.horizonY, info.width, WORLD.height - WORLD.horizonY);
+
+          // Swirling dust streaks inside storm front
+          ctx.strokeStyle = "rgba(235, 210, 173, 0.45)";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 16; i++) {
+            const sy = WORLD.horizonY + 20 + ((i * 29 + t * 50) % (WORLD.height - WORLD.horizonY - 35));
+            const sx = info.x + ((i * 53 + t * 240 * info.dir) % info.width + info.width) % info.width;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + info.dir * 26, sy + Math.sin(t * 6 + i) * 5);
+            ctx.stroke();
+          }
+
+          // When storm covers the player, sharply reduce distant desert visibility around lantern
+          if (s.inSandstorm) {
+            const veil = ctx.createRadialGradient(p.x, p.y, 70, p.x, p.y, 155);
+            veil.addColorStop(0, "rgba(92, 56, 32, 0)");
+            veil.addColorStop(0.65, "rgba(86, 52, 28, 0.62)");
+            veil.addColorStop(1, "rgba(66, 38, 22, 0.88)");
+            ctx.fillStyle = veil;
+            ctx.fillRect(0, WORLD.horizonY, WORLD.width, WORLD.height - WORLD.horizonY);
+
+            ctx.fillStyle = "#f6c945";
+            ctx.font = "bold 12px Segoe UI, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("LOW VISIBILITY — FOLLOW LANTERN & SKY STARS", WORLD.width / 2, WORLD.horizonY + 22);
+          }
+          ctx.restore();
+        }
       }
     }
 

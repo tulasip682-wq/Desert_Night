@@ -254,7 +254,9 @@
       switches: [],
       quicksands: [],
       sandGusts: [],
-      sandstorms: [],
+      sandstorms: [
+        { width: 320, period: 16.0, warnDur: 2.8, activeDur: 8.5, phase: 2.0, dir: 1, waterDrainExtra: 2.2 }
+      ],
       shiftingDunes: [],
       hazards: [],
       intro: {
