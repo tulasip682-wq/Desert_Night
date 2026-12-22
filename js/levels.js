@@ -463,36 +463,53 @@
     const dir = getCompassDirection(state.player.x, state.player.y, obj.target.x, obj.target.y);
 
     if (tier === 1) {
-      // Subtle Star Clue
+      // Hint 1 — Small Clue
       if (state.water < 35 && level.oases.length > 0) {
         return {
-          title: "LIFELINE 1 — STAR CLUE",
-          message: `Water is running low! ${level.hints.clue1} Also keep an eye out for a blue Oasis well nearby.`
+          title: "HINT 1 — SMALL CLUE",
+          message: `Water is running low! ${level.hints.clue1} Look for a nearby blue Oasis spring.`
+        };
+      }
+      if (level.id === 4 && (state.inSandstorm || state.stormWarning)) {
+        return {
+          title: "HINT 1 — SMALL CLUE",
+          message: "Watch the sky constellation above the sandstorm and wait for shifting dune warnings before crossing."
+        };
+      }
+      if (level.id === 5 && state.nextStarIndex >= 2 && state.nextStarIndex <= 4) {
+        return {
+          title: "HINT 1 — SMALL CLUE",
+          message: "You can risk the central shifting-dune shortcut or take the safer southern oasis arc."
         };
       }
       return {
-        title: "LIFELINE 1 — STAR CLUE",
+        title: "HINT 1 — SMALL CLUE",
         message: `${level.hints.clue1} Look toward the ${dir} horizon.`
       };
     }
 
     if (tier === 2) {
-      // Stronger Route Guidance + brief canvas highlight
+      // Hint 2 — Direction
       let extra = level.hints.falseWarning;
       if (obj.type === "switch") {
-        extra = `You need the ${obj.target.label} before proceeding.`;
+        extra = `Activate the ${obj.target.label} (${dir}) before proceeding.`;
       } else if (obj.type === "star") {
         extra = `Target Star #${obj.target.id} (${obj.target.label}) lies to the ${dir}.`;
+        if (level.id === 4 && obj.target.id >= 3) {
+          extra += " Time your move when the shifting dune drops low.";
+        } else if (level.id === 5 && obj.target.id === 5) {
+          extra += " Use the southern Sanctum Spring path if Shortcut Dune is raised.";
+        }
       }
       return {
-        title: "LIFELINE 2 — ROUTE GUIDANCE",
+        title: "HINT 2 — DIRECTION",
         message: `Head ${dir}. ${extra}`,
         highlightTarget: obj.target,
         duration: 5.5
       };
     }
 
-    // Tier 3: REVEAL THE NEXT MOVE
+    // Hint 3 — Solution (Reveal Exact Next Action)
     return {
       title: "YOUR NEXT MOVE!",
       message: `${obj.actionText} Follow the golden arrow pointing ${dir}!`,
