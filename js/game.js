@@ -31,6 +31,7 @@
       this.bgStars = this._createBgStars(65);
       this.sandDust = this._createSandDust(36);
       this.particles = [];
+      this.floatingTexts = [];
       this.footprints = [];
       this.feedbackTimer = 0;
       this.lowWaterWarned = false;
@@ -156,6 +157,7 @@
       this.pointerTarget = null;
       this.pointerDragging = false;
       this.particles = [];
+      this.floatingTexts = [];
       this.footprints = [];
       this.lowWaterWarned = false;
 
@@ -284,6 +286,17 @@
       if (this.callbacks.onFeedback) {
         this.callbacks.onFeedback(msg, tone || "info");
       }
+    }
+
+    _spawnFloatingText(x, y, text, color) {
+      this.floatingTexts.push({
+        x,
+        y,
+        text,
+        color: color || "#00e5ff",
+        life: 1.15,
+        maxLife: 1.15
+      });
     }
 
     _spawnParticles(x, y, color, count) {
@@ -423,6 +436,12 @@
         pt.life -= dt;
         if (pt.life <= 0) this.particles.splice(i, 1);
       }
+      for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatingTexts[i];
+        ft.y -= 24 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+      }
 
       // Survival Resource (Water) Consumption
       let drain = p.moving ? lvl.waterDrainMove : lvl.waterDrainIdle;
@@ -453,6 +472,7 @@
           s.score += 100;
           DN.Sound.oasis();
           this._spawnParticles(o.x, o.y, "#38bdf8", 16);
+          this._spawnFloatingText(o.x, o.y - 16, `+${o.amount}% H2O`, "#38bdf8");
           this._showFeedback(`${o.label}: +${o.amount}% Water restored!`, "success");
         }
       }
@@ -490,6 +510,7 @@
             s.score = Math.max(0, s.score - 50);
             DN.Sound.hit();
             this._spawnParticles(fs.x, fs.y, "#ef4444", 16);
+            this._spawnFloatingText(fs.x, fs.y - 14, "-18% H2O", "#f87171");
             this._showFeedback("FALSE STAR! Wrong route drained 18% Water!", "danger");
             if (s.water <= 0) {
               this._triggerLose("A mirage false star drained your remaining Water!");
@@ -736,9 +757,18 @@
       // 10. Player Character
       this._drawPlayer(ctx, s, timeSec);
 
-      // 11. Particles & Active Hint Overlay
+      // 11. Particles, Floating Resource Popups & Active Hint Overlay
       this._drawParticles(ctx);
+      this._drawFloatingTexts(ctx);
       this._drawHintOverlay(ctx, s, timeSec);
+
+      // Low Water Edge Vignette Warning
+      if (s.water <= 25) {
+        const pulse = 0.14 + 0.1 * Math.sin(timeSec * 6);
+        ctx.strokeStyle = `rgba(239, 68, 68, ${pulse + 0.2})`;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, WORLD.horizonY + 5, WORLD.width - 10, WORLD.height - WORLD.horizonY - 10);
+      }
 
       // 12. Shadow Eclipse Atmosphere (Levels 4 & 5)
       if (s.eclipseActive) {
@@ -1455,6 +1485,18 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+    }
+
+    _drawFloatingTexts(ctx) {
+      ctx.save();
+      ctx.font = "bold 13px Consolas, monospace";
+      ctx.textAlign = "center";
+      for (const ft of this.floatingTexts) {
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.restore();
     }
 
     _drawHintOverlay(ctx, s, t) {
