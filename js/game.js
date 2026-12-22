@@ -20,6 +20,7 @@
       this.keys = {};
       this.touchDir = { x: 0, y: 0 };
       this.pointerTarget = null;
+      this.pointerDragging = false;
 
       this.rafId = null;
       this.lastTime = 0;
@@ -88,34 +89,51 @@
 
       this._onPointerDown = (e) => {
         if (!this.running || this.paused) return;
-        const rect = this.canvas.getBoundingClientRect();
-        const scaleX = WORLD.width / rect.width;
-        const scaleY = WORLD.height / rect.height;
-        const x = (e.clientX - rect.left) * scaleX;
-        const y = (e.clientY - rect.top) * scaleY;
+        this.pointerDragging = true;
+        this._setPointerFromEvent(e, true);
+      };
 
-        // If user clicked directly near an interactive switch while close, trigger interact
-        if (this.state) {
-          for (const sw of this.level.switches) {
-            if (!this.state.activatedSwitches[sw.id]) {
-              const dClick = Math.hypot(x - sw.x, y - sw.y);
-              const dPlayer = Math.hypot(this.state.player.x - sw.x, this.state.player.y - sw.y);
-              if (dClick < 34 && dPlayer < 60) {
-                this.tryInteract();
-                return;
-              }
-            }
-          }
-        }
+      this._onPointerMove = (e) => {
+        if (!this.running || this.paused || !this.pointerDragging) return;
+        this._setPointerFromEvent(e, false);
+      };
 
-        if (y >= WORLD.horizonY + 12) {
-          this.pointerTarget = { x, y };
-        }
+      this._onPointerUp = () => {
+        this.pointerDragging = false;
       };
 
       global.addEventListener("keydown", this._onKeyDown);
       global.addEventListener("keyup", this._onKeyUp);
       this.canvas.addEventListener("pointerdown", this._onPointerDown);
+      this.canvas.addEventListener("pointermove", this._onPointerMove);
+      global.addEventListener("pointerup", this._onPointerUp);
+    }
+
+    _setPointerFromEvent(e, allowInteract) {
+      const rect = this.canvas.getBoundingClientRect();
+      const scaleX = WORLD.width / rect.width;
+      const scaleY = WORLD.height / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+
+      // If user clicked directly near an interactive switch while close, trigger interact
+      if (allowInteract && this.state) {
+        for (const sw of this.level.switches) {
+          if (!this.state.activatedSwitches[sw.id]) {
+            const dClick = Math.hypot(x - sw.x, y - sw.y);
+            const dPlayer = Math.hypot(this.state.player.x - sw.x, this.state.player.y - sw.y);
+            if (dClick < 34 && dPlayer < 60) {
+              this.tryInteract();
+              this.pointerDragging = false;
+              return;
+            }
+          }
+        }
+      }
+
+      if (y >= WORLD.horizonY + 12) {
+        this.pointerTarget = { x, y };
+      }
     }
 
     setTouchDirection(dir, active) {
@@ -136,6 +154,7 @@
       this.keys = {};
       this.touchDir = { x: 0, y: 0 };
       this.pointerTarget = null;
+      this.pointerDragging = false;
       this.particles = [];
       this.footprints = [];
       this.lowWaterWarned = false;
@@ -548,25 +567,44 @@
       const p = this.state.player;
       const solids = this._getSolidRects();
 
-      // X axis
-      p.x += dx;
-      p.x = Math.max(20, Math.min(WORLD.width - 20, p.x));
+      // X axis with gentle corner-slide assist
+      p.x = DN.Utils.clamp(p.x + dx, 20, WORLD.width - 20);
       for (const rect of solids) {
         if (this._circleRectCollide(p.x, p.y, p.r, rect)) {
           p.x -= dx;
+          const distTop = Math.abs(p.y - rect.y);
+          const distBottom = Math.abs(p.y - (rect.y + rect.h));
+          if (distTop < 12 && !this._collidesAny(p.x + dx, p.y - 2, p.r, solids)) {
+            p.y = Math.max(WORLD.horizonY + 18, p.y - 2);
+          } else if (distBottom < 12 && !this._collidesAny(p.x + dx, p.y + 2, p.r, solids)) {
+            p.y = Math.min(WORLD.height - 20, p.y + 2);
+          }
           break;
         }
       }
 
-      // Y axis
-      p.y += dy;
-      p.y = Math.max(WORLD.horizonY + 18, Math.min(WORLD.height - 20, p.y));
+      // Y axis with gentle corner-slide assist
+      p.y = DN.Utils.clamp(p.y + dy, WORLD.horizonY + 18, WORLD.height - 20);
       for (const rect of solids) {
         if (this._circleRectCollide(p.x, p.y, p.r, rect)) {
           p.y -= dy;
+          const distLeft = Math.abs(p.x - rect.x);
+          const distRight = Math.abs(p.x - (rect.x + rect.w));
+          if (distLeft < 12 && !this._collidesAny(p.x - 2, p.y + dy, p.r, solids)) {
+            p.x = Math.max(20, p.x - 2);
+          } else if (distRight < 12 && !this._collidesAny(p.x + 2, p.y + dy, p.r, solids)) {
+            p.x = Math.min(WORLD.width - 20, p.x + 2);
+          }
           break;
         }
       }
+    }
+
+    _collidesAny(x, y, r, solids) {
+      for (const rect of solids) {
+        if (this._circleRectCollide(x, y, r, rect)) return true;
+      }
+      return false;
     }
 
     _getSolidRects() {
@@ -1330,6 +1368,16 @@
       ctx.arc(p.facing * 9, -2 + bob, 32, 0, Math.PI * 2);
       ctx.fill();
 
+      // Fluttering scarf behind traveler when moving
+      const scarfWave = p.moving ? Math.sin(t * 14) * 3 : 0;
+      ctx.strokeStyle = "#f6c945";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-p.facing * 4, -3 + bob);
+      ctx.quadraticCurveTo(-p.facing * 12, -1 + scarfWave, -p.facing * 17, 4 + scarfWave);
+      ctx.stroke();
+
       // Traveler cloak
       ctx.fillStyle = "#e67e22";
       ctx.beginPath();
@@ -1410,6 +1458,8 @@
       global.removeEventListener("keydown", this._onKeyDown);
       global.removeEventListener("keyup", this._onKeyUp);
       this.canvas.removeEventListener("pointerdown", this._onPointerDown);
+      this.canvas.removeEventListener("pointermove", this._onPointerMove);
+      global.removeEventListener("pointerup", this._onPointerUp);
     }
   }
 
