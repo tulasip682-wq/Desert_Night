@@ -343,16 +343,21 @@
         { id: "switch1", x: 325, y: 145, revealsHidden: true, label: "Celestial Altar" },
         { id: "switch2", x: 605, y: 165, opensGate: "gate1", label: "Oasis Sanctuary Switch" }
       ],
-      quicksands: [],
+      quicksands: [
+        { x: 380, y: 325, r: 42 },
+        { x: 645, y: 270, r: 40 }
+      ],
       sandGusts: [],
       sandstorms: [],
-      shiftingDunes: [],
+      shiftingDunes: [
+        { x: 525, y: 280, w: 38, h: 85, period: 10.5, activeDur: 4.0, warnDur: 2.5, phase: 1.5, label: "Shortcut Dune" }
+      ],
       hazards: [],
       intro: {
         description: "The ultimate nocturnal crossing through the deep desert toward the life-saving Final Oasis.",
         mission: "Complete the 6-star constellation, trigger both ancient mechanisms, and reach The Final Oasis before midnight freeze!",
         challenges: [
-          "Multiple routes: choose between risky center shortcuts and safer southern oasis arcs.",
+          "Multiple routes: take the risky central shortcut (quicksand & shifting dune) or the safer longer southern oasis arc.",
           "Hidden stars, obscured stars, and a sealed Oasis Sanctuary Gate.",
           "Strict 90% starting Water and 170-second time limit."
         ],
