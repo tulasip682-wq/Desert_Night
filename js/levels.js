@@ -187,6 +187,8 @@
       sandGusts: [
         { x: 410, y: 112, w: 145, h: 132, dirX: -1, dirY: 0, period: 7.0, activeDur: 2.2, warnDur: 1.5, phase: 1.0 }
       ],
+      sandstorms: [],
+      shiftingDunes: [],
       hazards: [
         { type: "snake", x1: 145, y1: 140, x2: 330, y2: 240, speed: 115 },
         { type: "scorpion", x1: 315, y1: 420, x2: 595, y2: 420, speed: 96 },
@@ -196,16 +198,16 @@
         description: "Restless dunes swallow the unwary. Some stars fade into the haze until you draw near.",
         mission: "Identify the obscured stars by matching the night sky constellation and reach the Dune Outpost.",
         challenges: [
-          "Quicksand pits slow your movement and drain Water 3x faster.",
-          "Sudden Sand Gusts blow westward after a brief amber warning.",
-          "Multiple routes: center shortcut is treacherous; southern dune arc has Water springs."
+          "Quicksand pits slow movement by 52% and drain Water 2.8x faster.",
+          "Sudden Sand Gusts blow westward after a 1.5s amber warning.",
+          "Obscured stars remain dim until you approach within 200px."
         ],
         controls: [
-          "Move with WASD / Arrow Keys or touch/click.",
-          "Watch the sky constellation above to locate hazy obscured stars.",
-          "Time your crossing between Sand Gusts."
+          "Move with WASD / Arrow Keys or touch/drag.",
+          "Read the night sky constellation at the top to locate hazy obscured stars.",
+          "Time your crossing between Sand Gusts and avoid false mirage stars."
         ],
-        resourceInfo: "Faster Water consumption (4.0/s moving). Use the two southern springs wisely."
+        resourceInfo: "Faster Water consumption (4.0%/s moving). Use the two southern springs (+40% and +35%) wisely."
       },
       hints: {
         clue1: "Look at the sky constellation: after the northern Dune Crest, the path dips deep south before rising northeast.",
