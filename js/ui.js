@@ -325,6 +325,12 @@
 
   /* ==================== MANDATORY HOW TO PLAY THIS LEVEL CARD ==================== */
   function openLevelIntro(levelId) {
+    if (!DN.Storage.isLevelUnlocked(levelId)) {
+      renderLevelSelection();
+      showScreen("levels");
+      document.getElementById("lock-warning-banner").classList.remove("hidden");
+      return;
+    }
     const lvl = DN.LEVELS.find((l) => l.id === levelId);
     if (!lvl) return;
     pendingLevelId = levelId;
@@ -364,6 +370,7 @@
 
   /* ==================== GAMEPLAY LAUNCH & HUD ==================== */
   function startGameplay(levelId) {
+    if (!DN.Storage.isLevelUnlocked(levelId)) return;
     const lvl = DN.LEVELS.find((l) => l.id === levelId);
     if (!lvl) return;
     currentLevel = lvl;

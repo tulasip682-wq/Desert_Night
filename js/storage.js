@@ -23,10 +23,18 @@
       const raw = global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
-      const base = createDefaultState();
+      const completed = parsed.completedLevels && typeof parsed.completedLevels === "object" ? parsed.completedLevels : {};
+
+      // Enforce strict sequential unlocking based on completed levels
+      let sequentialUnlocked = 1;
+      for (let i = 1; i < 5; i++) {
+        if (completed[i]) sequentialUnlocked = i + 1;
+        else break;
+      }
+
       return {
-        unlockedLevel: Math.max(1, Math.min(5, Number(parsed.unlockedLevel) || 1)),
-        completedLevels: parsed.completedLevels && typeof parsed.completedLevels === "object" ? parsed.completedLevels : {},
+        unlockedLevel: sequentialUnlocked,
+        completedLevels: completed,
         bestScores: parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {},
         bestTimes: parsed.bestTimes && typeof parsed.bestTimes === "object" ? parsed.bestTimes : {},
         soundEnabled: parsed.soundEnabled !== undefined ? Boolean(parsed.soundEnabled) : true
