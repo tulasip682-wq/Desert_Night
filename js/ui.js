@@ -488,7 +488,7 @@
     }
 
     document.getElementById("win-star-rating").textContent = "\u2605".repeat(summary.starRating) + "\u2606".repeat(3 - summary.starRating);
-    document.getElementById("win-subtitle").textContent = `Level ${summary.levelId} completed! Level ${summary.levelId + 1} is now unlocked.`;
+    document.getElementById("win-subtitle").textContent = `Level ${summary.levelId} (${currentLevel.name}) completed! Level ${summary.levelId + 1} is now unlocked.`;
     document.getElementById("win-score").textContent = summary.score;
     document.getElementById("win-time").textContent = formatTime(summary.time);
     document.getElementById("win-checkpoints").textContent = summary.checkpoints;
@@ -516,6 +516,7 @@
     document.getElementById("victory-total-score").textContent = DN.Storage.getTotalBestScore();
     document.getElementById("victory-total-time").textContent = formatTime(DN.Storage.getTotalBestTime());
     document.getElementById("victory-l5-score").textContent = summary.score;
+    document.getElementById("victory-l5-water").textContent = `${summary.waterLeft}%`;
 
     overlays.victory.classList.remove("hidden");
     startConfetti();
