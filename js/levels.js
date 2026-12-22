@@ -114,6 +114,8 @@
       ],
       quicksands: [],
       sandGusts: [],
+      sandstorms: [],
+      shiftingDunes: [],
       hazards: [
         { type: "scorpion", x1: 115, y1: 235, x2: 385, y2: 235, speed: 85 },
         { type: "snake", x1: 550, y1: 370, x2: 865, y2: 370, speed: 112 },
@@ -121,18 +123,18 @@
       ],
       intro: {
         description: "A towering rock wall splits the canyon. Only an ancient stone mechanism can open the Sand Gate.",
-        mission: "Activate the Stone Canyon Switch, collect all 4 stars, and reach the Hidden Oasis.",
+        mission: "Activate the Stone Canyon Switch, follow all 4 navigation stars in sequence, and reach the Hidden Oasis.",
         challenges: [
-          "Locked Sand Gate blocking the eastern passage.",
-          "Strict Water supply — choose a direct, efficient path.",
-          "Patrolling Scorpions and a fast Sidewinder Snake."
+          "Locked Ancient Sand Gate blocking the eastern passage.",
+          "Strict Water consumption (3.3%/s moving) — avoid unnecessary detours.",
+          "Patrolling Scorpions (-34 HP) and a venomous Sidewinder Snake (-34 HP & -10% Water)."
         ],
         controls: [
-          "WASD / Arrow Keys (or tap) to move.",
-          "Press E or Space near the Stone Switch to open the gate.",
+          "WASD / Arrow Keys (or click/drag) to move.",
+          "Press E or Space near the Stone Canyon Switch to open the gate.",
           "Avoid nocturnal predators and the southern false star."
         ],
-        resourceInfo: "Moderate Water drain. Visit the Canyon Well after passing the gate if your Water drops low."
+        resourceInfo: "Moderate Water drain. Visit the Canyon Well (+38% Water) east of the gate if your Water drops low."
       },
       hints: {
         clue1: "Climb north in the western canyon first to find the mechanism that unlocks the eastern wall.",
