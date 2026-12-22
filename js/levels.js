@@ -45,6 +45,8 @@
       switches: [],
       quicksands: [],
       sandGusts: [],
+      sandstorms: [],
+      shiftingDunes: [],
       hazards: [
         { type: "scorpion", x1: 590, y1: 235, x2: 755, y2: 235, speed: 65 }
       ],
@@ -52,16 +54,16 @@
         description: "A calm moonlit expanse where you learn to read the desert sky and follow glowing starlight.",
         mission: "Follow the glowing cyan star sequence in order (1 to 3) and reach the Desert Camp safely.",
         challenges: [
-          "Avoid the patrolling desert scorpion along the eastern ridge.",
-          "Do not step on the dim red-orange False Star in the south.",
-          "Navigate around stationary rock formations."
+          "Avoid the patrolling Desert Scorpion along the eastern ridge (-34 HP).",
+          "Do not step on the dim red-orange Mirage Star in the south (-18% Water).",
+          "Navigate smoothly around stationary rock formations."
         ],
         controls: [
-          "Move with WASD or Arrow Keys (or click/tap on the desert).",
-          "Follow the pulsing cyan star marker.",
-          "Visit the blue Oasis spring if you need extra Water."
+          "Move with WASD, Arrow Keys, or click/drag on the desert.",
+          "Follow the pulsing cyan star marker and dotted sky guide.",
+          "Visit the blue Desert Spring Oasis if you need extra Water."
         ],
-        resourceInfo: "Generous Water supply (100%). Walking consumes minimal Water; the Oasis restores +35%."
+        resourceInfo: "Generous Water supply (100%). Walking consumes minimal Water (2.0%/s); the Desert Spring restores +35%."
       },
       hints: {
         clue1: "Follow the bright cyan constellation arc from the southwest toward the northern ridge.",
