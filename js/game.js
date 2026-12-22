@@ -760,7 +760,19 @@
         ctx.fill();
       });
 
-      // Distant Mountain Silhouettes
+      // Distant Mountain Silhouettes (two layered ridges for depth)
+      ctx.fillStyle = "#191336";
+      ctx.beginPath();
+      ctx.moveTo(0, WORLD.horizonY);
+      const backPeaks = [0, 140, 260, 390, 510, 630, 750, 860, 960];
+      const backHeights = [18, 46, 26, 48, 28, 44, 22, 46, 24];
+      for (let i = 0; i < backPeaks.length; i++) {
+        ctx.lineTo(backPeaks[i], WORLD.horizonY - backHeights[i]);
+      }
+      ctx.lineTo(WORLD.width, WORLD.horizonY);
+      ctx.closePath();
+      ctx.fill();
+
       ctx.fillStyle = "#120f29";
       ctx.beginPath();
       ctx.moveTo(0, WORLD.horizonY);
@@ -773,8 +785,16 @@
       ctx.closePath();
       ctx.fill();
 
+      // Subtle horizon glow
+      const hGlow = ctx.createLinearGradient(0, WORLD.horizonY - 14, 0, WORLD.horizonY + 8);
+      hGlow.addColorStop(0, "rgba(230, 126, 34, 0)");
+      hGlow.addColorStop(0.5, "rgba(230, 126, 34, 0.22)");
+      hGlow.addColorStop(1, "rgba(230, 126, 34, 0)");
+      ctx.fillStyle = hGlow;
+      ctx.fillRect(0, WORLD.horizonY - 14, WORLD.width, 22);
+
       // Horizon Glow Line
-      ctx.strokeStyle = "rgba(230, 126, 34, 0.4)";
+      ctx.strokeStyle = "rgba(230, 126, 34, 0.45)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(0, WORLD.horizonY);
@@ -1063,11 +1083,20 @@
     }
 
     _drawObstaclesAndGates(ctx, lvl, s) {
-      // Static Rocky Formations
+      // Static Rocky Formations with drop shadow & ridge detail
       for (const obs of lvl.obstacles) {
         ctx.save();
+        ctx.fillStyle = "rgba(6, 8, 18, 0.42)";
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(obs.x + 4, obs.y + 6, obs.w, obs.h, 8);
+        } else {
+          ctx.rect(obs.x + 4, obs.y + 6, obs.w, obs.h);
+        }
+        ctx.fill();
+
         ctx.fillStyle = "#2b2238";
-        ctx.strokeStyle = "#5c4a6e";
+        ctx.strokeStyle = "#67537d";
         ctx.lineWidth = 2;
         ctx.beginPath();
         if (typeof ctx.roundRect === "function") {
@@ -1078,9 +1107,16 @@
         ctx.fill();
         ctx.stroke();
 
-        // Top ridge highlight
-        ctx.fillStyle = "rgba(235, 210, 173, 0.1)";
-        ctx.fillRect(obs.x + 4, obs.y + 4, obs.w - 8, 6);
+        // Top ridge highlight & rock crack accent
+        ctx.fillStyle = "rgba(235, 210, 173, 0.14)";
+        ctx.fillRect(obs.x + 5, obs.y + 4, obs.w - 10, 5);
+        ctx.strokeStyle = "rgba(15, 10, 26, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(obs.x + obs.w * 0.25, obs.y + obs.h * 0.45);
+        ctx.lineTo(obs.x + obs.w * 0.55, obs.y + obs.h * 0.55);
+        ctx.lineTo(obs.x + obs.w * 0.72, obs.y + obs.h * 0.38);
+        ctx.stroke();
         ctx.restore();
       }
 
