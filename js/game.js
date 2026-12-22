@@ -776,6 +776,15 @@
         }
       }
 
+      let envAlert = null;
+      if (s.inSandstorm) envAlert = { text: "IN SANDSTORM!", tone: "danger" };
+      else if (s.stormWarning) envAlert = { text: "STORM APPROACHING", tone: "warn" };
+      else if (s.inQuicksand) envAlert = { text: "QUICKSAND: SLOWED", tone: "danger" };
+      else if (s.eclipseActive) envAlert = { text: "SHADOW ECLIPSE", tone: "warn" };
+      else if ((lvl.shiftingDunes || []).some((d) => this._getDuneState(d, s.elapsed) === "warning")) {
+        envAlert = { text: "DUNES SHIFTING", tone: "warn" };
+      }
+
       const obj = DN.getNextValidObjective(lvl, s);
       this.callbacks.onHudUpdate({
         score: s.score,
@@ -787,6 +796,7 @@
         starsTotal: lvl.stars.length,
         objectiveText: obj.actionText,
         nearSwitch,
+        envAlert,
         hintsLeft: 3 - s.hintsCount,
         hintsUsed: s.hintsUsed
       });

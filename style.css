@@ -771,6 +771,23 @@ html, body {
   animation: pulseBar 0.8s infinite alternate;
 }
 
+.env-alert-pill {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid #f87171;
+  color: #fecaca;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.env-alert-pill.warn {
+  background: rgba(246, 201, 69, 0.18);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 /* Workspace: Canvas + Lifelines */
 .game-workspace {
   max-width: 1260px;

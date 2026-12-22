@@ -424,6 +424,14 @@
     document.getElementById("hud-objective-text").textContent = hud.objectiveText;
     document.getElementById("hud-interact-hint").classList.toggle("hidden", !hud.nearSwitch);
 
+    const envEl = document.getElementById("hud-env-alert");
+    if (hud.envAlert) {
+      envEl.textContent = hud.envAlert.text;
+      envEl.className = `env-alert-pill ${hud.envAlert.tone || ""}`;
+    } else {
+      envEl.className = "env-alert-pill hidden";
+    }
+
     document.getElementById("hud-hints-left").textContent = `${hud.hintsLeft} / 3 Left`;
     document.getElementById("btn-hint-1").disabled = Boolean(hud.hintsUsed[1]);
     document.getElementById("btn-hint-2").disabled = Boolean(hud.hintsUsed[2]);
