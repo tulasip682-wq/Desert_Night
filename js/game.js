@@ -186,6 +186,8 @@
         hintsCount: 0,
         activeHint: null, // { target, showArrow, timer }
         eclipseActive: false,
+        inQuicksand: false,
+        shakeTimer: 0,
         hazards: levelConfig.hazards.map((h) => ({
           ...h,
           x: h.x1,
@@ -308,6 +310,7 @@
 
       s.elapsed += dt;
       if (s.falseStarCooldown > 0) s.falseStarCooldown -= dt;
+      if (s.shakeTimer > 0) s.shakeTimer = Math.max(0, s.shakeTimer - dt);
       if (p.invulnTimer > 0) p.invulnTimer -= dt;
       if (s.activeHint) {
         s.activeHint.timer -= dt;
@@ -375,6 +378,7 @@
           break;
         }
       }
+      s.inQuicksand = inQuicksand;
 
       // Check Sand Gust corridors
       let gustForceX = 0;
@@ -517,6 +521,7 @@
           s.health = Math.max(0, s.health - dmg);
           if (h.type === "snake") s.water = Math.max(0, s.water - 10);
           p.invulnTimer = 1.25;
+          s.shakeTimer = 0.25;
           DN.Sound.hit();
           this._spawnParticles(p.x, p.y, "#ef4444", 14);
 
@@ -692,6 +697,11 @@
       if (!lvl || !s) return;
 
       ctx.clearRect(0, 0, WORLD.width, WORLD.height);
+      ctx.save();
+      if (s.shakeTimer > 0) {
+        const mag = 5 * (s.shakeTimer / 0.25);
+        ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+      }
 
       // 1. Night Sky & Horizon
       this._drawNightSky(ctx, lvl, s, timeSec);
@@ -739,6 +749,7 @@
         ctx.textAlign = "right";
         ctx.fillText("SHADOW ECLIPSE ACTIVE", WORLD.width - 14, WORLD.horizonY + 20);
       }
+      ctx.restore();
     }
 
     _drawNightSky(ctx, lvl, s, t) {
@@ -1284,6 +1295,17 @@
     _drawHazards(ctx, s, t) {
       const p = s.player;
       for (const h of s.hazards) {
+        // Subtle patrol track indicator
+        ctx.save();
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.14)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(h.x1, h.y1);
+        ctx.lineTo(h.x2, h.y2);
+        ctx.stroke();
+        ctx.restore();
+
         const dist = Math.hypot(p.x - h.x, p.y - h.y);
         const warning = dist < 85;
 
