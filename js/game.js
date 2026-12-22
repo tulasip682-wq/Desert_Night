@@ -1501,7 +1501,22 @@
       ctx.arc(0, 0, glowR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Sanctuary ring / tent arch
+      // Sanctuary ring / Final Oasis pool
+      if (d.isFinalOasis) {
+        ctx.fillStyle = unlocked ? "rgba(14, 165, 233, 0.55)" : "rgba(71, 85, 105, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(0, 4, d.r + 2, d.r * 0.68, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Twin stylized palm fronds on rim
+        ctx.strokeStyle = unlocked ? "#4ade80" : "#64748b";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-16, 4); ctx.quadraticCurveTo(-24, -14, -12, -20);
+        ctx.moveTo(16, 4); ctx.quadraticCurveTo(24, -14, 12, -20);
+        ctx.stroke();
+      }
+
       ctx.strokeStyle = unlocked ? "#f6c945" : "#64748b";
       ctx.lineWidth = 3;
       ctx.beginPath();

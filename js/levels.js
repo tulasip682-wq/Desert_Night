@@ -297,28 +297,28 @@
 
     {
       id: 5,
-      name: "THE FINAL NIGHT",
+      name: "THE FINAL OASIS",
       difficulty: "Extreme",
       difficultyClass: "badge-extreme",
-      environment: "Deep Desert Sanctuary",
+      environment: "Deep Desert Oasis",
       skyTint: ["#040717", "#230e3b"],
       sandTint: ["#342322", "#1a1116"],
       previewColor: "#e879f9",
       guidedRoute: false,
-      timeLimit: 165,
+      timeLimit: 170,
       eclipseCycle: true,
       startWater: 90,
-      waterDrainMove: 4.9,
-      waterDrainIdle: 0.45,
+      waterDrainMove: 4.8,
+      waterDrainIdle: 0.42,
       playerStart: { x: 75, y: 495 },
-      destination: { x: 885, y: 490, r: 28, label: "Deep Sanctuary" },
+      destination: { x: 885, y: 490, r: 30, label: "The Final Oasis", isFinalOasis: true },
       stars: [
         { id: 1, x: 180, y: 335, label: "Nightfall Star" },
         { id: 2, x: 215, y: 155, label: "Oracle Star" },
         { id: 3, x: 430, y: 195, label: "Deep Dune Star", obscured: true },
         { id: 4, x: 455, y: 465, label: "Hidden Star I", hiddenUntilSwitch: "switch1" },
         { id: 5, x: 690, y: 375, label: "Hidden Star II", hiddenUntilSwitch: "switch1" },
-        { id: 6, x: 715, y: 160, label: "Sanctuary Star" }
+        { id: 6, x: 715, y: 160, label: "Oasis Star" }
       ],
       falseStars: [
         { x: 155, y: 495, label: "False Star" },
@@ -327,51 +327,41 @@
       ],
       oases: [
         { x: 345, y: 495, amount: 38, label: "Deep Well" },
-        { x: 625, y: 495, amount: 38, label: "Sanctum Spring" }
+        { x: 625, y: 505, amount: 38, label: "Sanctum Spring" }
       ],
       obstacles: [
         { x: 265, y: 225, w: 38, h: 195 },
         { x: 525, y: 105, w: 38, h: 175 },
-        { x: 525, y: 375, w: 38, h: 145 },
+        { x: 525, y: 365, w: 38, h: 135 },
         { x: 785, y: 105, w: 38, h: 245 },
         { x: 785, y: 490, w: 38, h: 90 }
       ],
       gates: [
-        { id: "gate1", x: 785, y: 350, w: 38, h: 140, label: "Sanctuary Gate" }
+        { id: "gate1", x: 785, y: 350, w: 38, h: 140, label: "Oasis Sanctuary Gate" }
       ],
       switches: [
         { id: "switch1", x: 325, y: 145, revealsHidden: true, label: "Celestial Altar" },
-        { id: "switch2", x: 605, y: 165, opensGate: "gate1", label: "Sanctuary Seal" }
+        { id: "switch2", x: 605, y: 165, opensGate: "gate1", label: "Oasis Sanctuary Switch" }
       ],
-      quicksands: [
-        { x: 380, y: 325, r: 42 },
-        { x: 645, y: 270, r: 40 }
-      ],
-      sandGusts: [
-        { x: 315, y: 215, w: 190, h: 90, dirX: 0, dirY: 1, period: 6.5, activeDur: 2.0, warnDur: 1.5, phase: 0.5 },
-        { x: 580, y: 315, w: 185, h: 90, dirX: -1, dirY: 0, period: 7.0, activeDur: 2.0, warnDur: 1.5, phase: 3.5 }
-      ],
-      hazards: [
-        { type: "scorpion", x1: 95, y1: 235, x2: 245, y2: 235, speed: 102 },
-        { type: "snake", x1: 330, y1: 410, x2: 500, y2: 410, speed: 128 },
-        { type: "stalker", x1: 470, y1: 145, x2: 470, y2: 390, speed: 112 },
-        { type: "scorpion", x1: 585, y1: 430, x2: 755, y2: 430, speed: 114 },
-        { type: "stalker", x1: 650, y1: 140, x2: 755, y2: 295, speed: 118 }
-      ],
+      quicksands: [],
+      sandGusts: [],
+      sandstorms: [],
+      shiftingDunes: [],
+      hazards: [],
       intro: {
-        description: "The deepest, deadliest night of the desert. Every hazard, shifting dune, hidden star, and ancient seal stands between you and survival.",
-        mission: "Complete the 6-star constellation, activate both Celestial mechanisms, and reach the Deep Sanctuary before the 2:45 midnight freeze!",
+        description: "The ultimate nocturnal crossing through the deep desert toward the life-saving Final Oasis.",
+        mission: "Complete the 6-star constellation, trigger both ancient mechanisms, and reach The Final Oasis before midnight freeze!",
         challenges: [
-          "Strict 90% starting Water and heavy consumption.",
-          "165-second time limit before the Midnight Freeze.",
-          "Hidden stars, obscured stars, Quicksand, Sand Gusts, Shadow Eclipses, and Shadow Stalkers."
+          "Multiple routes: choose between risky center shortcuts and safer southern oasis arcs.",
+          "Hidden stars, obscured stars, and a sealed Oasis Sanctuary Gate.",
+          "Strict 90% starting Water and 170-second time limit."
         ],
         controls: [
-          "Move swiftly with WASD / Arrow Keys.",
-          "Activate Celestial Altar (NW) and Sanctuary Seal (NE) with E.",
-          "Plan your Oasis stops carefully."
+          "Move with WASD / Arrow Keys (or click/drag).",
+          "Press E near Celestial Altar (NW) and Oasis Sanctuary Switch (NE).",
+          "Use Oasis wells strategically along the route."
         ],
-        resourceInfo: "Starts at 90% Water with fast drain. Both Oasis wells are critical to survive."
+        resourceInfo: "Starts at 90% Water with fast drain (4.8%/s). Both Oasis wells are vital to reach The Final Oasis."
       },
       hints: {
         clue1: "Head north first to light Nightfall & Oracle stars, then trigger the Celestial Altar just past the first wall.",
